@@ -42,7 +42,8 @@ class TestCommand extends Command
         $levelName = $this->stringOption('level');
 
         try {
-            $level = Level::fromName($levelName);
+            // An unknown name throws, and is reported below.
+            $level = Level::fromName($levelName); // @phpstan-ignore argument.type
         } catch (UnhandledMatchError|ValueError) {
             $this->components->error("Invalid log level [{$levelName}].");
 
