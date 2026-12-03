@@ -80,6 +80,9 @@ jobs:
           TESTBENCH: ${{ matrix.testbench }}
           STABILITY: ${{ matrix.stability }}
         run: |
+          # Larastan is only needed by the PHPStan job, and its own Laravel
+          # floor would hide the oldest versions from --prefer-lowest.
+          composer remove larastan/larastan --dev --no-interaction --no-update
           composer require \
             "laravel/framework:^${LARAVEL}.0" \
             "orchestra/testbench:^${TESTBENCH}.0" \

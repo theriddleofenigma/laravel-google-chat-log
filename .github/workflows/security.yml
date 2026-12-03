@@ -37,6 +37,11 @@ jobs:
           php-version: '8.4'
           coverage: none
 
+      - name: Resolve versions without skipping advised ones
+        # Otherwise Composer quietly picks an older release when the newest one
+        # has an advisory, and the audit below would never report it.
+        run: composer config --no-plugins policy.advisories.block false || true
+
       - name: Install dependencies
         run: composer update --prefer-dist --no-interaction --no-audit
 

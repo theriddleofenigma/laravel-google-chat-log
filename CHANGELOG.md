@@ -14,7 +14,6 @@ All notable changes to `laravel-google-chat-log` will be documented in this file
   do not keep the checkout token, and time out instead of hanging.
 - CI: a new Security workflow runs `composer audit` weekly and whenever
   `composer.json` changes.
-- Laravel Pint `^1.32` for development.
 
 ## v3.2.0
 
