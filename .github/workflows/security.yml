@@ -1,0 +1,44 @@
+name: Security
+
+# Audits the dependencies a fresh install of the package would resolve today,
+# so a newly published advisory shows up even when nobody pushes.
+on:
+  push:
+    branches: [main, 2.x]
+    paths:
+      - composer.json
+      - .github/workflows/security.yml
+  pull_request:
+    paths:
+      - composer.json
+      - .github/workflows/security.yml
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    name: Composer audit
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Install dependencies
+        run: composer update --prefer-dist --no-interaction --no-audit
+
+      - name: Audit dependencies
+        run: composer audit --abandoned=report
