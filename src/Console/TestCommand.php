@@ -31,7 +31,7 @@ class TestCommand extends Command
 
     public function handle(): int
     {
-        $name = (string) $this->option('channel');
+        $name = $this->stringOption('channel');
 
         if (! is_array(config("logging.channels.{$name}"))) {
             $this->components->error("Log channel [{$name}] is not defined in config/logging.php.");
@@ -39,10 +39,12 @@ class TestCommand extends Command
             return self::FAILURE;
         }
 
+        $levelName = $this->stringOption('level');
+
         try {
-            $level = Level::fromName((string) $this->option('level'));
+            $level = Level::fromName($levelName);
         } catch (UnhandledMatchError|ValueError) {
-            $this->components->error("Invalid log level [{$this->option('level')}].");
+            $this->components->error("Invalid log level [{$levelName}].");
 
             return self::FAILURE;
         }
@@ -181,5 +183,15 @@ class TestCommand extends Command
         $record->formatted = (new LineFormatter(null, 'Y-m-d H:i:s', true, true, true))->format($record);
 
         return $record;
+    }
+
+    /**
+     * Read a value option as a string; an option given without a value reads as ''.
+     */
+    private function stringOption(string $key): string
+    {
+        $value = $this->option($key);
+
+        return is_string($value) ? $value : '';
     }
 }
