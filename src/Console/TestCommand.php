@@ -14,7 +14,6 @@ use Illuminate\Console\Command;
 use Monolog\Formatter\LineFormatter;
 use Monolog\Level;
 use Monolog\LogRecord;
-use Stringable;
 use Throwable;
 
 /**
@@ -193,6 +192,6 @@ class TestCommand extends Command
     {
         $value = $this->option($key);
 
-        return is_scalar($value) || $value instanceof Stringable ? (string) $value : '';
+        return is_scalar($value) ? (string) $value : '';
     }
 }
