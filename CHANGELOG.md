@@ -2,6 +2,19 @@
 
 All notable changes to `laravel-google-chat-log` will be documented in this file.
 
+## Unreleased
+
+### Changed
+
+- CI: static analysis with Larastan (`composer analyse`) runs alongside Pint,
+  and `composer.json` is validated on every push.
+- CI: the test matrix also runs with `--prefer-lowest` for each Laravel major,
+  so the minimum versions in `composer.json` are tested.
+- CI: workflows run with read-only permissions, pin every action to a commit,
+  do not keep the checkout token, and time out instead of hanging.
+- CI: a new Security workflow runs `composer audit` weekly and whenever
+  `composer.json` changes.
+
 ## v3.2.0
 
 Reliability and per-channel configuration. Every new option is opt-in and

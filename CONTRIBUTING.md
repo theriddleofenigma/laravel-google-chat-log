@@ -52,11 +52,21 @@ composer lint    # report style violations (used in CI)
 composer format  # fix them automatically
 ```
 
+## Static analysis
+
+[Larastan](https://github.com/larastan/larastan) (PHPStan for Laravel) checks
+`src/` in CI. Run it locally with:
+
+```shell
+composer analyse
+```
+
 ## Pull request guidelines
 
 1. Fork the repository and create your branch from `main`.
 2. Keep each pull request focused on a single concern.
-3. Follow the existing code style, enforced by Pint (`composer lint`).
+3. Follow the existing code style, enforced by Pint (`composer lint`), and keep
+   static analysis clean (`composer analyse`).
 4. Add or update tests for your change.
 5. Update the documentation (`README.md`) and the `CHANGELOG.md` "Unreleased"
    section where relevant.

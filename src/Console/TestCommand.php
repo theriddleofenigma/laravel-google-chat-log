@@ -15,8 +15,6 @@ use Monolog\Formatter\LineFormatter;
 use Monolog\Level;
 use Monolog\LogRecord;
 use Throwable;
-use UnhandledMatchError;
-use ValueError;
 
 /**
  * Sends a sample card to every webhook of a channel and explains the result.
@@ -31,7 +29,7 @@ class TestCommand extends Command
 
     public function handle(): int
     {
-        $name = (string) $this->option('channel');
+        $name = $this->stringOption('channel');
 
         if (! is_array(config("logging.channels.{$name}"))) {
             $this->components->error("Log channel [{$name}] is not defined in config/logging.php.");
@@ -39,13 +37,16 @@ class TestCommand extends Command
             return self::FAILURE;
         }
 
-        try {
-            $level = Level::fromName((string) $this->option('level'));
-        } catch (UnhandledMatchError|ValueError) {
-            $this->components->error("Invalid log level [{$this->option('level')}].");
+        $levelName = $this->stringOption('level');
+        $upperLevelName = strtoupper($levelName);
+
+        if (! in_array($upperLevelName, Level::NAMES, true)) {
+            $this->components->error("Invalid log level [{$levelName}].");
 
             return self::FAILURE;
         }
+
+        $level = Level::fromName($upperLevelName);
 
         $config = $this->channelConfig($name);
         $urls = $config->urls();
@@ -181,5 +182,16 @@ class TestCommand extends Command
         $record->formatted = (new LineFormatter(null, 'Y-m-d H:i:s', true, true, true))->format($record);
 
         return $record;
+    }
+
+    /**
+     * Read an option as a string, as a (string) cast would; an option given
+     * without a value, or as an array, reads as ''.
+     */
+    private function stringOption(string $key): string
+    {
+        $value = $this->option($key);
+
+        return is_scalar($value) ? (string) $value : '';
     }
 }
